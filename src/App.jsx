@@ -26,6 +26,15 @@ export default function App() {
   const overIndex = useRef(null)
   const [dragging, setDragging] = useState(null)
 
+  const [theme, setTheme] = useState(getInitialTheme)
+
+  useEffect(() => {
+    const root = document.documentElement
+    root.classList.toggle('dark', theme === 'dark')
+    root.classList.toggle('light', theme === 'light')
+    localStorage.setItem('ledger-theme', theme)
+  }, [theme])
+
   useEffect(() => {
     ;(async () => {
       try {
@@ -126,6 +135,18 @@ export default function App() {
         className="theme-toggle"
         onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
         aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+      >
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          {theme === 'dark' ? (
+            <path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+          ) : (
+            <>
+              <circle cx="12" cy="12" r="4.5" stroke="currentColor" strokeWidth="1.5" />
+              <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            </>
+          )}
+        </svg>
+      </button>
         title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
       >
         {theme === 'dark' ? (

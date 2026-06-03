@@ -4,12 +4,54 @@
   --ink: #211b14;
   --ink-soft: #6b5f4d;
   --rule: #cdbf9e;
-  --accent: #9c3b22; /* oxblood / sealing-wax red */
+  --accent: #9c3b22;
   --accent-deep: #7a2c18;
   --gold: #a8842c;
   --radius: 4px;
   --serif: 'Fraunces', Georgia, serif;
   --sans: 'Hanken Grotesk', system-ui, sans-serif;
+  --bg: #e7dcc0;
+  --compose-bg: rgba(255, 252, 244, 0.55);
+  --entry-bg: var(--paper);
+  --ledger-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset,
+    0 18px 40px -22px rgba(60, 45, 20, 0.55),
+    0 2px 6px rgba(60, 45, 20, 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --paper: #2a241e;
+    --paper-edge: #3d352c;
+    --ink: #e8dcc8;
+    --ink-soft: #9a8b78;
+    --rule: #3d352c;
+    --accent: #d45032;
+    --accent-deep: #e86540;
+    --gold: #d4a843;
+    --bg: #16120e;
+    --compose-bg: rgba(255, 252, 244, 0.06);
+    --entry-bg: var(--paper);
+    --ledger-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset,
+      0 18px 40px -22px rgba(0, 0, 0, 0.8),
+      0 2px 6px rgba(0, 0, 0, 0.3);
+  }
+}
+
+:root.dark {
+  --paper: #2a241e;
+  --paper-edge: #3d352c;
+  --ink: #e8dcc8;
+  --ink-soft: #9a8b78;
+  --rule: #3d352c;
+  --accent: #d45032;
+  --accent-deep: #e86540;
+  --gold: #d4a843;
+  --bg: #16120e;
+  --compose-bg: rgba(255, 252, 244, 0.06);
+  --entry-bg: var(--paper);
+  --ledger-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset,
+    0 18px 40px -22px rgba(0, 0, 0, 0.8),
+    0 2px 6px rgba(0, 0, 0, 0.3);
   --body-bg: #e7dcc0;
 }
 
@@ -40,6 +82,8 @@ body {
 body {
   font-family: var(--sans);
   color: var(--ink);
+  background-color: var(--bg);
+  transition: color 0.3s ease, background-color 0.3s ease;
   background-color: var(--body-bg);
   /* layered paper grain + warm vignette */
   background-image:
@@ -64,15 +108,12 @@ body {
   width: min(640px, 100%);
   background: var(--paper);
   background-image:
-    radial-gradient(circle at 18% 12%, rgba(156, 59, 34, 0.04), transparent 25%),
+    radial-gradient(circle at 18% 12%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 25%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
   border: 1px solid var(--paper-edge);
   border-radius: var(--radius);
   padding: clamp(1.75rem, 4vw, 3rem) clamp(1.5rem, 4vw, 3.25rem) 2rem;
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.6) inset,
-    0 18px 40px -22px rgba(60, 45, 20, 0.55),
-    0 2px 6px rgba(60, 45, 20, 0.12);
+  box-shadow: var(--ledger-shadow);
   position: relative;
   animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   transition: background-color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
@@ -126,6 +167,38 @@ body {
   letter-spacing: 0.04em;
 }
 
+.theme-toggle {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 36px;
+  height: 36px;
+  border: 1.5px solid var(--rule);
+  border-radius: 50%;
+  background: var(--compose-bg);
+  color: var(--ink-soft);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  transition: color 0.25s ease, background 0.25s ease, border-color 0.25s ease, transform 0.15s ease;
+}
+
+.theme-toggle:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  transform: scale(1.08);
+}
+
+.theme-toggle:active {
+  transform: scale(0.93);
+}
+
+.theme-toggle svg {
+  width: 18px;
+  height: 18px;
+}
+
 /* ---- compose ---- */
 .compose {
   display: flex;
@@ -134,9 +207,9 @@ body {
   padding: 0.55rem 0.65rem 0.55rem 0.9rem;
   border: 1.5px solid var(--ink);
   border-radius: var(--radius);
-  background: rgba(255, 252, 244, 0.55);
+  background: var(--compose-bg);
   margin-bottom: 1.75rem;
-  transition: box-shadow 0.25s ease, transform 0.25s ease;
+  transition: box-shadow 0.25s ease, transform 0.25s ease, background 0.3s ease;
 }
 
 .compose:focus-within {
@@ -208,8 +281,8 @@ body {
   padding: 0.85rem 0.25rem;
   border-bottom: 1px solid var(--rule);
   cursor: default;
-  background: var(--paper);
-  transition: background 0.2s ease, opacity 0.2s ease;
+  background: var(--entry-bg);
+  transition: background 0.3s ease, opacity 0.2s ease, border-color 0.3s ease;
 }
 
 .entry:first-child {
@@ -218,7 +291,7 @@ body {
 
 .entry--dragging {
   opacity: 0.45;
-  background: rgba(168, 132, 44, 0.12);
+  background: color-mix(in srgb, var(--gold) 14%, transparent);
 }
 
 .entry__grip {
