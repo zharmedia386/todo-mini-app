@@ -8,10 +8,23 @@ export default function App() {
   const [loading, setLoading] = useState(true)
   const [editingId, setEditingId] = useState(null)
   const [editText, setEditText] = useState('')
+  const [darkMode, setDarkMode] = useState(() => {
+    try { return localStorage.getItem('ledger-theme') === 'dark' } catch { return false }
+  })
 
   const dragIndex = useRef(null)
   const overIndex = useRef(null)
   const [dragging, setDragging] = useState(null)
+
+  // FIX #2: Track latest todos via ref so onDragEnd always has fresh data
+  const todosRef = useRef(todos)
+  useEffect(() => { todosRef.current = todos }, [todos])
+
+  // Apply dark mode to <html> and persist preference
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', darkMode ? 'dark' : 'light')
+    try { localStorage.setItem('ledger-theme', darkMode ? 'dark' : 'light') } catch { /* noop */ }
+  }, [darkMode])
 
   useEffect(() => {
     ;(async () => {
@@ -79,11 +92,17 @@ export default function App() {
   function onDragEnter(index) {
     overIndex.current = index
     if (dragIndex.current === null || dragIndex.current === index) return
+
+    // FIX #1: Capture fromIndex BEFORE setTodos, then update ref OUTSIDE the
+    // state updater. State updaters must be pure — mutating a ref inside one
+    // is a side-effect that StrictMode's double-invocation will corrupt.
+    const fromIndex = dragIndex.current
+    dragIndex.current = index          // ← moved OUT of setTodos callback
+
     setTodos((prev) => {
       const next = [...prev]
-      const [moved] = next.splice(dragIndex.current, 1)
+      const [moved] = next.splice(fromIndex, 1)
       next.splice(index, 0, moved)
-      dragIndex.current = index
       return next
     })
   }
@@ -92,10 +111,14 @@ export default function App() {
     dragIndex.current = null
     overIndex.current = null
     setDragging(null)
+
+    // FIX #2: todosRef.current always holds the latest reordered list,
+    // whereas the `todos` closure here captures the value from the last render
+    // before any drag events mutated state.
     await fetch(`${API}/reorder`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ids: todos.map((t) => t.id) }),
+      body: JSON.stringify({ ids: todosRef.current.map((t) => t.id) }),
     })
   }
 
@@ -113,6 +136,33 @@ export default function App() {
         <p className="masthead__rule">No. {String(todos.length).padStart(3, '0')} &middot; Established MMXXVI</p>
         <h1 className="masthead__title">The Daily Ledger</h1>
         <p className="masthead__date">{today}</p>
+
+        <button
+          className="theme-toggle"
+          onClick={() => setDarkMode((d) => !d)}
+          aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+          title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+        >
+          {darkMode ? (
+            // Sun icon
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.5" />
+              <line x1="12" y1="2"   x2="12" y2="5"   />
+              <line x1="12" y1="19"  x2="12" y2="22"  />
+              <line x1="2"  y1="12"  x2="5"  y2="12"  />
+              <line x1="19" y1="12"  x2="22" y2="12"  />
+              <line x1="4.93" y1="4.93"   x2="7.05" y2="7.05"   />
+              <line x1="16.95" y1="16.95" x2="19.07" y2="19.07" />
+              <line x1="4.93" y1="19.07"  x2="7.05" y2="16.95"  />
+              <line x1="16.95" y1="7.05"  x2="19.07" y2="4.93"  />
+            </svg>
+          ) : (
+            // Moon icon
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          )}
+        </button>
       </header>
 
       <form className="compose" onSubmit={addTodo}>

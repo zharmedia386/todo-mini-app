@@ -1,17 +1,81 @@
+/* ============================================================
+   DESIGN TOKENS — Light (default)
+   ============================================================ */
 :root {
   --paper: #f4ecd8;
   --paper-edge: #ebe0c6;
   --ink: #211b14;
   --ink-soft: #6b5f4d;
   --rule: #cdbf9e;
-  --accent: #9c3b22; /* oxblood / sealing-wax red */
+  --accent: #9c3b22;
   --accent-deep: #7a2c18;
   --gold: #a8842c;
   --radius: 4px;
   --serif: 'Fraunces', Georgia, serif;
   --sans: 'Hanken Grotesk', system-ui, sans-serif;
+
+  /* surface helpers */
+  --body-bg:        #e7dcc0;
+  --body-glow-top:  rgba(255, 250, 235, 0.9);
+  --body-glow-bot:  rgba(120, 95, 50, 0.18);
+  --body-stripe:    rgba(120, 95, 50, 0.035);
+
+  --ledger-spot:    rgba(156, 59, 34, 0.04);
+  --ledger-inset:   rgba(255, 255, 255, 0.60);
+  --ledger-drop-1:  rgba(60, 45, 20, 0.55);
+  --ledger-drop-2:  rgba(60, 45, 20, 0.12);
+
+  --compose-bg:     rgba(255, 252, 244, 0.55);
+  --compose-ring:   rgba(156, 59, 34, 0.18);
+  --drag-highlight: rgba(168, 132, 44, 0.12);
+  --delete-hover:   rgba(156, 59, 34, 0.10);
+
+  /* theme-toggle */
+  --toggle-color:   var(--ink-soft);
+  --toggle-hover:   var(--accent);
+  --toggle-bg:      transparent;
+  --toggle-hover-bg: rgba(156, 59, 34, 0.08);
+
+  /* transition duration for theme switch */
+  --theme-transition: 0.3s ease;
 }
 
+/* ============================================================
+   DESIGN TOKENS — Dark
+   ============================================================ */
+[data-theme="dark"] {
+  --paper:          #1e1810;
+  --paper-edge:     #2e2418;
+  --ink:            #e8d8b8;
+  --ink-soft:       #9a8870;
+  --rule:           #3a3020;
+  --accent:         #c85030;
+  --accent-deep:    #df6840;
+  --gold:           #c89838;
+
+  --body-bg:        #100e09;
+  --body-glow-top:  rgba(60, 45, 15, 0.60);
+  --body-glow-bot:  rgba(10, 8, 2, 0.60);
+  --body-stripe:    rgba(255, 220, 140, 0.018);
+
+  --ledger-spot:    rgba(200, 80, 48, 0.07);
+  --ledger-inset:   rgba(255, 255, 255, 0.03);
+  --ledger-drop-1:  rgba(0, 0, 0, 0.75);
+  --ledger-drop-2:  rgba(0, 0, 0, 0.35);
+
+  --compose-bg:     rgba(15, 12, 6, 0.50);
+  --compose-ring:   rgba(200, 80, 48, 0.22);
+  --drag-highlight: rgba(200, 152, 56, 0.14);
+  --delete-hover:   rgba(200, 80, 48, 0.12);
+
+  --toggle-color:   var(--ink-soft);
+  --toggle-hover:   var(--gold);
+  --toggle-hover-bg: rgba(200, 152, 56, 0.10);
+}
+
+/* ============================================================
+   RESET
+   ============================================================ */
 * {
   box-sizing: border-box;
   margin: 0;
@@ -23,36 +87,48 @@ body {
   min-height: 100%;
 }
 
+/* ============================================================
+   BODY
+   ============================================================ */
 body {
   font-family: var(--sans);
   color: var(--ink);
-  background-color: #e7dcc0;
-  /* layered paper grain + warm vignette */
+  background-color: var(--body-bg);
   background-image:
-    radial-gradient(ellipse at 50% -10%, rgba(255, 250, 235, 0.9), transparent 60%),
-    radial-gradient(ellipse at 50% 120%, rgba(120, 95, 50, 0.18), transparent 55%),
-    repeating-linear-gradient(0deg, rgba(120, 95, 50, 0.035) 0 1px, transparent 1px 4px);
+    radial-gradient(ellipse at 50% -10%, var(--body-glow-top), transparent 60%),
+    radial-gradient(ellipse at 50% 120%, var(--body-glow-bot), transparent 55%),
+    repeating-linear-gradient(0deg, var(--body-stripe) 0 1px, transparent 1px 4px);
   display: flex;
   justify-content: center;
   padding: clamp(1.5rem, 4vw, 4rem) 1.25rem;
   -webkit-font-smoothing: antialiased;
+  transition:
+    background-color var(--theme-transition),
+    color var(--theme-transition);
 }
 
+/* ============================================================
+   LEDGER CARD
+   ============================================================ */
 .ledger {
   width: min(640px, 100%);
   background: var(--paper);
   background-image:
-    radial-gradient(circle at 18% 12%, rgba(156, 59, 34, 0.04), transparent 25%),
+    radial-gradient(circle at 18% 12%, var(--ledger-spot), transparent 25%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
   border: 1px solid var(--paper-edge);
   border-radius: var(--radius);
   padding: clamp(1.75rem, 4vw, 3rem) clamp(1.5rem, 4vw, 3.25rem) 2rem;
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.6) inset,
-    0 18px 40px -22px rgba(60, 45, 20, 0.55),
-    0 2px 6px rgba(60, 45, 20, 0.12);
+    0 1px 0 var(--ledger-inset) inset,
+    0 18px 40px -22px var(--ledger-drop-1),
+    0 2px 6px var(--ledger-drop-2);
   position: relative;
   animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transition:
+    background-color var(--theme-transition),
+    border-color var(--theme-transition),
+    box-shadow var(--theme-transition);
 }
 
 @keyframes rise {
@@ -62,12 +138,16 @@ body {
   }
 }
 
-/* ---- masthead ---- */
+/* ============================================================
+   MASTHEAD
+   ============================================================ */
 .masthead {
   text-align: center;
   padding-bottom: 1.4rem;
   border-bottom: 3px double var(--ink);
   margin-bottom: 1.75rem;
+  position: relative; /* for theme-toggle positioning */
+  transition: border-color var(--theme-transition);
 }
 
 .masthead__rule {
@@ -76,6 +156,7 @@ body {
   text-transform: uppercase;
   color: var(--ink-soft);
   margin-bottom: 0.7rem;
+  transition: color var(--theme-transition);
 }
 
 .masthead__title {
@@ -86,6 +167,8 @@ body {
   line-height: 0.94;
   letter-spacing: -0.02em;
   font-style: italic;
+  color: var(--ink);
+  transition: color var(--theme-transition);
 }
 
 .masthead__date {
@@ -94,9 +177,62 @@ body {
   color: var(--accent-deep);
   margin-top: 0.6rem;
   letter-spacing: 0.04em;
+  transition: color var(--theme-transition);
 }
 
-/* ---- compose ---- */
+/* ============================================================
+   THEME TOGGLE BUTTON
+   ============================================================ */
+.theme-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid var(--rule);
+  border-radius: 50%;
+  background: var(--toggle-bg);
+  color: var(--toggle-color);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  transition:
+    color var(--theme-transition),
+    background var(--theme-transition),
+    border-color var(--theme-transition),
+    transform 0.15s ease;
+}
+
+.theme-toggle:hover {
+  color: var(--toggle-hover);
+  background: var(--toggle-hover-bg);
+  border-color: var(--toggle-hover);
+}
+
+.theme-toggle:active {
+  transform: scale(0.92);
+}
+
+.theme-toggle svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Moon icon — filled, no stroke */
+[data-theme="light"] .theme-toggle svg path {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* ============================================================
+   COMPOSE FORM
+   ============================================================ */
 .compose {
   display: flex;
   align-items: center;
@@ -104,18 +240,22 @@ body {
   padding: 0.55rem 0.65rem 0.55rem 0.9rem;
   border: 1.5px solid var(--ink);
   border-radius: var(--radius);
-  background: rgba(255, 252, 244, 0.55);
+  background: var(--compose-bg);
   margin-bottom: 1.75rem;
-  transition: box-shadow 0.25s ease, transform 0.25s ease;
+  transition:
+    box-shadow 0.25s ease,
+    border-color var(--theme-transition),
+    background var(--theme-transition);
 }
 
 .compose:focus-within {
-  box-shadow: 0 0 0 3px rgba(156, 59, 34, 0.18);
+  box-shadow: 0 0 0 3px var(--compose-ring);
 }
 
 .compose__mark {
   color: var(--accent);
   font-size: 1.1rem;
+  transition: color var(--theme-transition);
 }
 
 .compose__input {
@@ -126,6 +266,7 @@ body {
   font-size: 1.05rem;
   color: var(--ink);
   outline: none;
+  transition: color var(--theme-transition);
 }
 
 .compose__input::placeholder {
@@ -146,24 +287,31 @@ body {
   padding: 0.6rem 1rem;
   border-radius: 3px;
   cursor: pointer;
-  transition: background 0.2s ease, transform 0.1s ease;
+  transition:
+    background 0.2s ease,
+    color var(--theme-transition),
+    transform 0.1s ease;
 }
 
 .compose__add:hover {
   background: var(--accent);
+  color: #fff;
 }
 
 .compose__add:active {
   transform: translateY(1px);
 }
 
-/* ---- entries ---- */
+/* ============================================================
+   ENTRIES
+   ============================================================ */
 .empty {
   font-family: var(--serif);
   font-style: italic;
   color: var(--ink-soft);
   text-align: center;
   padding: 2.5rem 0;
+  transition: color var(--theme-transition);
 }
 
 .entries__list {
@@ -179,7 +327,10 @@ body {
   border-bottom: 1px solid var(--rule);
   cursor: default;
   background: var(--paper);
-  transition: background 0.2s ease, opacity 0.2s ease;
+  transition:
+    background 0.2s ease,
+    opacity 0.2s ease,
+    border-color var(--theme-transition);
 }
 
 .entry:first-child {
@@ -188,9 +339,10 @@ body {
 
 .entry--dragging {
   opacity: 0.45;
-  background: rgba(168, 132, 44, 0.12);
+  background: var(--drag-highlight);
 }
 
+/* Grip handle */
 .entry__grip {
   display: inline-flex;
   flex-direction: column;
@@ -214,8 +366,10 @@ body {
   height: 1.5px;
   background: var(--ink);
   display: block;
+  transition: background var(--theme-transition);
 }
 
+/* Checkbox */
 .entry__check {
   width: 24px;
   height: 24px;
@@ -226,7 +380,9 @@ body {
   display: grid;
   place-items: center;
   padding: 0;
-  transition: background 0.2s ease, border-color 0.2s ease;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .entry__check svg {
@@ -239,7 +395,7 @@ body {
   stroke-linejoin: round;
   stroke-dasharray: 30;
   stroke-dashoffset: 30;
-  transition: stroke-dashoffset 0.3s ease;
+  transition: stroke-dashoffset 0.3s ease, stroke var(--theme-transition);
 }
 
 .entry--done .entry__check {
@@ -251,6 +407,7 @@ body {
   stroke-dashoffset: 0;
 }
 
+/* Text */
 .entry__text {
   font-family: var(--serif);
   font-size: 1.12rem;
@@ -258,13 +415,14 @@ body {
   color: var(--ink);
   cursor: text;
   position: relative;
+  transition: color var(--theme-transition);
 }
 
 .entry--done .entry__text {
   color: var(--ink-soft);
 }
 
-/* hand-ruled strike-through for completed entries */
+/* Hand-ruled strike-through for completed entries */
 .entry--done .entry__text::after {
   content: '';
   position: absolute;
@@ -274,8 +432,10 @@ body {
   height: 1.5px;
   background: var(--accent);
   transform: rotate(-0.6deg);
+  transition: background var(--theme-transition);
 }
 
+/* Inline edit input */
 .entry__edit {
   font-family: var(--serif);
   font-size: 1.12rem;
@@ -285,16 +445,20 @@ body {
   outline: none;
   color: var(--ink);
   width: 100%;
+  transition: color var(--theme-transition), border-color var(--theme-transition);
 }
 
+/* Ordinal number */
 .entry__no {
   font-family: var(--serif);
   font-style: italic;
   font-size: 0.85rem;
   color: var(--gold);
   font-variant-numeric: tabular-nums;
+  transition: color var(--theme-transition);
 }
 
+/* Delete button */
 .entry__strike {
   border: 0;
   background: transparent;
@@ -306,7 +470,10 @@ body {
   height: 26px;
   border-radius: 50%;
   opacity: 0;
-  transition: opacity 0.2s ease, color 0.2s ease, background 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    color 0.2s ease,
+    background 0.2s ease;
 }
 
 .entry:hover .entry__strike {
@@ -315,10 +482,12 @@ body {
 
 .entry__strike:hover {
   color: var(--accent);
-  background: rgba(156, 59, 34, 0.1);
+  background: var(--delete-hover);
 }
 
-/* ---- colophon ---- */
+/* ============================================================
+   COLOPHON / FOOTER
+   ============================================================ */
 .colophon {
   display: flex;
   justify-content: space-between;
@@ -332,13 +501,20 @@ body {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-soft);
+  transition:
+    border-color var(--theme-transition),
+    color var(--theme-transition);
 }
 
 .colophon__tally {
   font-weight: 700;
   color: var(--accent-deep);
+  transition: color var(--theme-transition);
 }
 
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
 @media (max-width: 480px) {
   .entry {
     grid-template-columns: auto auto 1fr auto;
